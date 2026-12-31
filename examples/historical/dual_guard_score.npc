@@ -1,0 +1,44 @@
+circuit sl_adv_case1_dual_guard_score_precomputed_cmp
+version 1
+
+settings:
+    field_prime = 65537
+    threshold = 2
+    fixed_scale_mode = binary
+    fixed_fractional_bits = 20
+    fixed_rounding = round_to_nearest
+
+parties:
+    p1, p2, p3, p4, p5
+
+inputs:
+    int x from p1 in -1000..1000
+    int y from p2 in -1000..1000
+    int vip_bit_int from p3 in 0..1
+    int manual_review_bit_int from p3 in 0..1
+    int ge_xy_int from p4 in 0..1
+    int eq_xy_int from p4 in 0..1
+
+constants:
+
+body:
+    let int vip_path = mul(ge_xy_int, vip_bit_int)
+    let int eq_manual_path = mul(eq_xy_int, manual_review_bit_int)
+    let int bonus_overlap = mul(vip_path, eq_manual_path)
+    let int bonus_sum = add(vip_path, eq_manual_path)
+    let int bonus_flag_int = sub(bonus_sum, bonus_overlap)
+    let int override_overlap = mul(bonus_flag_int, manual_review_bit_int)
+    let int override_sum = add(bonus_flag_int, manual_review_bit_int)
+    let int override_flag_int = sub(override_sum, override_overlap)
+    let int x_term = mul_const(x, 3)
+    let int y_term = mul_const(y, 2)
+    let int bonus_term = mul_const(bonus_flag_int, 17)
+    let int override_term = mul_const(override_flag_int, 5)
+    let int partial = add(x_term, y_term)
+    let int partial2 = add(partial, bonus_term)
+    let int result = add(partial2, override_term)
+
+outputs:
+    bonus_flag_int to p5
+    override_flag_int to p5
+    result to p5

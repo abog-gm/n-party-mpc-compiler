@@ -1,0 +1,42 @@
+circuit sl_case2_max_min_selector_precomputed_cmp
+version 1
+
+settings:
+    field_prime = 65537
+    threshold = 2
+    fixed_scale_mode = binary
+    fixed_fractional_bits = 20
+    fixed_rounding = round_to_nearest
+
+parties:
+    p1, p2, p3, p4, p5
+
+inputs:
+    int x from p1 in -1000..1000
+    int y from p2 in -1000..1000
+    int freeze_bit_int from p3 in 0..1
+    int ge_xy_int from p4 in 0..1
+    int eq_xy_int from p4 in 0..1
+
+constants:
+
+body:
+    let int x_minus_y = sub(x, y)
+    let int y_minus_x = sub(y, x)
+    let int ge_times_x_minus_y = mul(ge_xy_int, x_minus_y)
+    let int ge_times_y_minus_x = mul(ge_xy_int, y_minus_x)
+    let int max_xy = add(y, ge_times_x_minus_y)
+    let int min_xy = add(x, ge_times_y_minus_x)
+    let int spread_overlap = mul(eq_xy_int, freeze_bit_int)
+    let int spread_sum = add(eq_xy_int, freeze_bit_int)
+    let int spread_flag_int = sub(spread_sum, spread_overlap)
+    let int two_min = mul_const(min_xy, 2)
+    let int spread_term = mul_const(spread_flag_int, 13)
+    let int partial = add(max_xy, two_min)
+    let int result = add(partial, spread_term)
+
+outputs:
+    max_xy to p5
+    min_xy to p5
+    spread_flag_int to p5
+    result to p5

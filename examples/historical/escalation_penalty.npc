@@ -1,0 +1,50 @@
+circuit sl_case3_escalation_penalty_precomputed_cmp
+version 1
+
+settings:
+    field_prime = 65537
+    threshold = 2
+    fixed_scale_mode = binary
+    fixed_fractional_bits = 20
+    fixed_rounding = round_to_nearest
+
+parties:
+    p1, p2, p3, p4, p5
+
+inputs:
+    int x from p1 in -1000..1000
+    int y from p2 in -1000..1000
+    int one_const from p3 in 1..1
+    int policy_a_bit_int from p3 in 0..1
+    int policy_b_bit_int from p3 in 0..1
+    int ge_xy_int from p4 in 0..1
+    int eq_xy_int from p4 in 0..1
+
+constants:
+
+body:
+    let int neq_int = sub(one_const, eq_xy_int)
+    let int gt_int = mul(ge_xy_int, neq_int)
+    let int lt_int = sub(one_const, ge_xy_int)
+    let int path_a = mul(gt_int, policy_a_bit_int)
+    let int path_b = mul(lt_int, policy_b_bit_int)
+    let int decision_overlap = mul(path_a, path_b)
+    let int decision_sum = add(path_a, path_b)
+    let int decision_int = sub(decision_sum, decision_overlap)
+    let int penalty_int = mul(neq_int, policy_b_bit_int)
+    let int four_x = mul_const(x, 4)
+    let int base = add(four_x, y)
+    let int decision_term = mul_const(decision_int, 19)
+    let int penalty_term = mul_const(penalty_int, 3)
+    let int eq_term = mul_const(eq_xy_int, 2)
+    let int partial = add(base, decision_term)
+    let int partial2 = add(partial, eq_term)
+    let int result = sub(partial2, penalty_term)
+
+outputs:
+    neq_int to p5
+    gt_int to p5
+    lt_int to p5
+    decision_int to p5
+    penalty_int to p5
+    result to p5

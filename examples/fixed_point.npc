@@ -1,0 +1,33 @@
+circuit fixed_point
+version 1
+
+settings:
+    field_prime = 2305843009213693951
+    threshold = 1
+    fixed_scale_mode = binary
+    fixed_fractional_bits = 20
+    fixed_rounding = round_to_nearest
+
+parties:
+    buyer, supplier, auditor
+
+inputs:
+    fixed amount from buyer in -10..10
+    fixed rate from supplier in -10..10
+    int offset from buyer in -10..10
+    bool accepted from supplier
+
+constants:
+    fixed adjustment = 0.5
+
+body:
+    let fixed product = mul(amount, rate)
+    let fixed discounted = mul_const(product, adjustment)
+    let fixed offset_fixed = int_to_fixed(offset)
+    let fixed result = add(discounted, offset_fixed)
+    let bool rejected = not(accepted)
+
+outputs:
+    product to auditor
+    result to auditor
+    rejected to buyer

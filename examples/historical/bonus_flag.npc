@@ -1,0 +1,34 @@
+circuit sl_case1_bonus_flag_precomputed_cmp
+version 1
+
+settings:
+    field_prime = 65537
+    threshold = 2
+    fixed_scale_mode = binary
+    fixed_fractional_bits = 20
+    fixed_rounding = round_to_nearest
+
+parties:
+    p1, p2, p3, p4, p5
+
+inputs:
+    int x from p1 in -1000..1000
+    int y from p2 in -1000..1000
+    int guard_bit_int from p3 in 0..1
+    int ge_xy_int from p4 in 0..1
+    int eq_xy_int from p4 in 0..1
+
+constants:
+
+body:
+    let int ge_and_guard = mul(ge_xy_int, guard_bit_int)
+    let int both_terms = mul(ge_and_guard, eq_xy_int)
+    let int bonus_sum = add(ge_and_guard, eq_xy_int)
+    let int bonus_flag_int = sub(bonus_sum, both_terms)
+    let int sum_xy = add(x, y)
+    let int bonus_term = mul_const(bonus_flag_int, 7)
+    let int result = add(sum_xy, bonus_term)
+
+outputs:
+    bonus_flag_int to p5
+    result to p5

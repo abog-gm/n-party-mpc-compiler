@@ -1,0 +1,29 @@
+circuit seven_party
+version 1
+
+settings:
+    field_prime = 65537
+    threshold = 3
+
+parties:
+    p1, p2, p3, p4, p5, p6, p7
+
+inputs:
+    int a from p1 in 0..7
+    int b from p2 in 0..7
+    int c from p3 in 0..7
+    int d from p4 in 0..7
+    int e from p5 in 0..7
+    int f from p6 in 0..7
+    int g from p7 in 0..7
+
+body:
+    let int ab = mul(a, b)
+    let int cd = mul(c, d)
+    let int s = add(ab, cd)
+    let int r = add(e, f)
+    let int sr = mul(s, r)
+    let int y = add(sr, g)
+
+outputs:
+    y to p7
