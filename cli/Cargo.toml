@@ -1,0 +1,19 @@
+[package]
+name = "cli"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "npc"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+circuit.workspace = true
+compiler.workspace = true
+mpc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
