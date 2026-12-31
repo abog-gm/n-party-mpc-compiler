@@ -1,0 +1,16 @@
+[package]
+name = "mpc"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+circuit.workspace = true
+rand_core.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+rand_chacha = "0.3.1"
